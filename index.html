@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaya Abadi — Financial Report System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- SheetJS (xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== NOTIFICATION TOAST ===== -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="10" fill="var(--accent)"/>
+          <path d="M10 26V14l8-6 8 6v12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="14" y="20" width="8" height="6" rx="1" fill="#fff" opacity=".85"/>
+          <circle cx="18" cy="13" r="2" fill="#fff" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Jaya Abadi</span>
+        <span class="brand-sub">Financial System</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item" data-section="input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Input Data
+      </a>
+      <a href="#" class="nav-item" data-section="laporan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        Laporan
+      </a>
+      <a href="#" class="nav-item" data-section="export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Excel
+      </a>
+      <a href="#" class="nav-item" data-section="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span class="toggle-label">Dark Mode</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <div class="main-wrapper">
+
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="current-date" id="currentDate"></div>
+        <div class="user-avatar" title="Admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== SECTION: DASHBOARD ===== -->
+    <section class="content-section active" id="sec-dashboard">
+
+      <div class="summary-cards">
+        <div class="card card-income">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Total Pemasukan</span>
+            <span class="card-value" id="totalIncome">Rp 0</span>
+          </div>
+        </div>
+        <div class="card card-expense">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Total Pengeluaran</span>
+            <span class="card-value" id="totalExpense">Rp 0</span>
+          </div>
+        </div>
+        <div class="card card-balance">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Saldo / Laba Bersih</span>
+            <span class="card-value" id="netBalance">Rp 0</span>
+          </div>
+        </div>
+        <div class="card card-count">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Jumlah Transaksi</span>
+            <span class="card-value" id="totalTx">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3 class="chart-title">Pemasukan vs Pengeluaran</h3>
+          <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3 class="chart-title">Cash Flow Bulanan</h3>
+          <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== SECTION: INPUT DATA ===== -->
+    <section class="content-section" id="sec-input">
+
+      <div class="section-header">
+        <h2>Input Data Keuangan</h2>
+        <p>Masukkan data transaksi keuangan perusahaan</p>
+      </div>
+
+      <div class="form-card">
+        <form id="financeForm" novalidate>
+          <!-- Hidden field for edit mode -->
+          <input type="hidden" id="editId" value="" />
+
+          <div class="form-grid">
+            <!-- Tanggal -->
+            <div class="form-group">
+              <label for="fDate">Tanggal <span class="required">*</span></label>
+              <input type="date" id="fDate" class="form-control" required />
+            </div>
+
+            <!-- Jenis Transaksi -->
+            <div class="form-group">
+              <label for="fType">Jenis Transaksi <span class="required">*</span></label>
+              <select id="fType" class="form-control" required>
+                <option value="">-- Pilih Jenis --</option>
+                <option value="Pemasukan">Pemasukan</option>
+                <option value="Pengeluaran">Pengeluaran</option>
+              </select>
+            </div>
+
+            <!-- Kategori -->
+            <div class="form-group">
+              <label for="fCategory">Kategori <span class="required">*</span></label>
+              <select id="fCategory" class="form-control" required>
+                <option value="">-- Pilih Kategori --</option>
+              </select>
+            </div>
+
+            <!-- Nominal -->
+            <div class="form-group">
+              <label for="fNominal">Nominal (Rp) <span class="required">*</span></label>
+              <input type="text" id="fNominal" class="form-control" placeholder="Rp 0" required />
+            </div>
+
+            <!-- Nama Penginput -->
+            <div class="form-group">
+              <label for="fUser">Nama Penginput <span class="required">*</span></label>
+              <input type="text" id="fUser" class="form-control" placeholder="Nama lengkap" required maxlength="80" />
+            </div>
+
+            <!-- Deskripsi -->
+            <div class="form-group form-group-full">
+              <label for="fDesc">Deskripsi <span class="required">*</span></label>
+              <textarea id="fDesc" class="form-control" rows="3" placeholder="Deskripsi transaksi..." required maxlength="300"></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Simpan Data
+            </button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+              Reset Form
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ===== SECTION: LAPORAN ===== -->
+    <section class="content-section" id="sec-laporan">
+
+      <div class="section-header">
+        <h2>Laporan Keuangan</h2>
+        <p>Riwayat seluruh transaksi keuangan perusahaan</p>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Cari transaksi..." />
+        </div>
+        <div class="filters">
+          <select id="filterType" class="filter-select">
+            <option value="">Semua Jenis</option>
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+          <select id="filterMonth" class="filter-select">
+            <option value="">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+          <select id="filterCat" class="filter-select">
+            <option value="">Semua Kategori</option>
+          </select>
+          <select id="sortBy" class="filter-select">
+            <option value="date-desc">Tanggal ↓</option>
+            <option value="date-asc">Tanggal ↑</option>
+            <option value="nominal-desc">Nominal ↓</option>
+            <option value="nominal-asc">Nominal ↑</option>
+            <option value="type-asc">Jenis A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table class="data-table" id="dataTable">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Kategori</th>
+              <th>Deskripsi</th>
+              <th>Nominal</th>
+              <th>Penginput</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState" style="display:none">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="12" width="48" height="40" rx="4"/><line x1="8" y1="24" x2="56" y2="24"/><line x1="20" y1="12" x2="20" y2="24"/><line x1="44" y1="12" x2="44" y2="24"/><line x1="16" y1="36" x2="32" y2="36"/><line x1="16" y1="43" x2="28" y2="43"/></svg>
+          <p>Belum ada data keuangan.</p>
+          <small>Mulai input transaksi di menu <strong>Input Data</strong>.</small>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-wrap" id="paginationWrap">
+        <div class="page-info" id="pageInfo"></div>
+        <div class="page-btns" id="pageBtns"></div>
+      </div>
+
+    </section>
+
+    <!-- ===== SECTION: EXPORT ===== -->
+    <section class="content-section" id="sec-export">
+
+      <div class="section-header">
+        <h2>Export Data</h2>
+        <p>Unduh laporan keuangan dalam format Excel atau CSV</p>
+      </div>
+
+      <div class="export-cards">
+        <div class="export-card">
+          <div class="export-icon export-icon-xlsx">
+            <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#1D6F42"/><text x="50%" y="62%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="bold" font-family="sans-serif">XLS</text></svg>
+          </div>
+          <h3>Download Excel (.xlsx)</h3>
+          <p>Format spreadsheet Microsoft Excel, siap diedit dan dianalisa.</p>
+          <button class="btn btn-primary" id="exportXlsx">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download .xlsx
+          </button>
+        </div>
+        <div class="export-card">
+          <div class="export-icon export-icon-csv">
+            <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#0a7abf"/><text x="50%" y="62%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="bold" font-family="sans-serif">CSV</text></svg>
+          </div>
+          <h3>Download CSV (.csv)</h3>
+          <p>Format universal, kompatibel dengan semua aplikasi spreadsheet.</p>
+          <button class="btn btn-primary" id="exportCsv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download .csv
+          </button>
+        </div>
+      </div>
+
+      <div class="export-preview">
+        <h3>Preview Data</h3>
+        <p id="exportPreviewText">Memuat data...</p>
+      </div>
+
+    </section>
+
+    <!-- ===== SECTION: SETTINGS ===== -->
+    <section class="content-section" id="sec-settings">
+
+      <div class="section-header">
+        <h2>Settings</h2>
+        <p>Kelola preferensi dan data aplikasi</p>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>Tampilan</h3>
+          <div class="settings-item">
+            <span>Dark Mode</span>
+            <label class="switch">
+              <input type="checkbox" id="darkToggleSettings" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="settings-item">
+            <span>Jumlah baris per halaman</span>
+            <select id="rowsPerPageSetting" class="filter-select">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Manajemen Data</h3>
+          <div class="settings-item">
+            <span>Hapus semua data transaksi</span>
+            <button class="btn btn-danger" id="clearAllData">Hapus Semua</button>
+          </div>
+          <div class="settings-item">
+            <span>Total data tersimpan</span>
+            <strong id="storedCount">0 transaksi</strong>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Informasi Sistem</h3>
+          <div class="settings-item"><span>Nama Sistem</span><strong>Jaya Abadi Financial</strong></div>
+          <div class="settings-item"><span>Versi</span><strong>v2.0.0</strong></div>
+          <div class="settings-item"><span>Penyimpanan</span><strong>Local Storage</strong></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <span>&copy; 2025 Jaya Abadi &mdash; Financial Report System. All rights reserved.</span>
+    </footer>
+
+  </div><!-- /main-wrapper -->
+
+  <!-- ===== MODAL KONFIRMASI DELETE ===== -->
+  <div class="modal-overlay" id="deleteModal" style="display:none">
+    <div class="modal">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </div>
+      <h3>Hapus Transaksi?</h3>
+      <p>Data yang dihapus tidak dapat dikembalikan.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelDelete">Batal</button>
+        <button class="btn btn-danger" id="confirmDelete">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none">
+    <div class="spinner"></div>
+    <span>Memproses...</span>
+  </div>
+
+  <!-- Script -->
+  <script src="script.js"></script>
+</body>
+</html>
